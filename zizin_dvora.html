@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="./css/style.css" />
+
+<title>Жизнь дворов — Айда.Гулять</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
+  background-color: #F5E6C8;
+  color: #2B5F5F;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px;
+  padding-top: 50px;
+}
+
+/* ===== HEADER ===== */
+/* ===== HEADER ===== */
+/* ===== HEADER (как на главной) ===== */
+.header {
+  position: fixed;
+  top: 0;
+  max-width: 1600px;
+  width: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background-color: #ffe5bd6c;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  border-bottom: 5px solid rgba(224, 52, 52, 0.4);
+}
+
+.header-box {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header__logo-icon img {
+  width: 71px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.header__logo-title {
+  color: #d85e38;
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.nav__list {
+  display: flex;
+  gap: 26px;
+  list-style: none;
+}
+
+.nav__link {
+  color: #d85e38;
+  font-size: 26px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: 0.2s ease-in-out;
+}
+
+.nav__link:hover {
+  color: rgb(185, 80, 48);
+}
+
+.header__lang {
+  display: flex;
+  align-items: center;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+}
+
+.lang__option {
+  font-size: 26px;
+  font-weight: 500;
+  color: rgba(30, 94, 91, 0.23);
+  cursor: pointer;
+  transition: color 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.lang__option:not(:last-child)::after {
+  content: "|";
+  margin: 0px 10px 0px;
+  color: rgba(30, 94, 91, 0.23);
+}
+
+.lang__option--active {
+  color: #1e5e5b;
+}
+
+.lang__option:hover {
+  color: rgba(30, 94, 91, 0.5);
+}
+
+.lang__option--active:hover {
+  color: #2d8f8a;
+}
+/* ===== HERO ===== */
+.route-hero {
+  text-align: center;
+  padding: 30px 0 15px;
+}
+.route-title {
+  font-size: clamp(2.8rem, 9vw, 5rem);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: #E07A5F;
+  margin-bottom: 10px;
+}
+.route-meta {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 15px;
+  font-size: 13px;
+  color: #2B5F5F;
+  font-weight: 600;
+}
+.route-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ===== PHOTO CARD ===== */
+.photo-card {
+  position: relative;
+  margin: 45px 0 25px;
+}
+.photo-frame {
+  position: relative;
+  border: 10px solid #E07A5F;
+  border-bottom: 50px solid #E07A5F;
+  background: #F5E6C8;
+}
+.photo-carousel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e0d0b0;
+}
+.carousel-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  object-fit: cover;
+}
+.carousel-slide.active { opacity: 1; }
+.photo-label {
+  position: absolute;
+  left: 50%;
+  bottom: -35px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: #F5E6C8;
+  color: #2B5F5F;
+  padding: 8px 22px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+.photo-description {
+  text-align: center;
+  padding: 50px 25px 5px;
+  font-size: 14px;
+  color: #2B5F5F;
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ===== SMALL PHOTOS (polaroid style) ===== */
+.small-photos {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.small-photo {
+  width: 140px;
+  padding: 8px 8px 30px 8px;
+  background: #fff;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  transform: rotate(-6deg);
+  transition: transform 0.3s;
+}
+.small-photo:nth-child(2) {
+  transform: rotate(4deg);
+  margin-top: 15px;
+}
+.small-photo:hover {
+  transform: rotate(0deg) scale(1.05);
+}
+.small-photo img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #ddd;
+}
+
+/* ===== WAVY DASHED CONNECTOR ===== */
+.wavy-connector {
+  position: relative;
+  height: 120px;
+  margin: -15px 0;
+  display: flex;
+  justify-content: center;
+}
+.wavy-connector svg {
+  height: 100%;
+  width: 60px;
+}
+.wavy-connector path {
+  fill: none;
+  stroke: rgba(43, 95, 95, 0.4);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+
+/* ===== INFO CARD с БЕЛЫМИ рваными краями ===== */
+.info-card-wrapper {
+  position: relative;
+  margin: 35px 0;
+  padding: 12px;
+  background: transparent;
+}
+.info-card-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #fff;
+  z-index: 0;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.info-card {
+  position: relative;
+  padding: 30px 25px;
+  background: #E07A5F;
+  color: #FFFFFF;
+  z-index: 1;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.info-card-title {
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 12px;
+  letter-spacing: 4px;
+}
+.info-card-text {
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ===== GASTRO CARD ===== */
+.gastro-wrapper {
+  position: relative;
+  margin: 35px 0;
+  padding: 12px;
+}
+.gastro-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #fff;
+  z-index: 0;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.gastro-card {
+  position: relative;
+  padding: 30px 25px;
+  background: #E07A5F;
+  color: #FFFFFF;
+  z-index: 1;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.gastro-card .info-card-title {
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+
+/* ===== CTA BUTTON ===== */
+.cta-wrapper {
+  text-align: center;
+  padding: 25px 0 40px;
+}
+.cta-button {
+  display: inline-block;
+  padding: 16px 40px;
+  background: #E07A5F;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(224, 122, 95, 0.4);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  position: relative;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.footer__container {
+  padding-left: 45px;
+  border-top: 5px solid #f06f48;
+  border-bottom: 1px solid #7cb19f;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 37px;
+  margin-bottom: 13px;
+}
+
+.footer__logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer__logo-text {
+  color: #d85e38;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.footer__desc {
+  color: #2b726e;
+  font-size: 32px;
+  font-weight: 400;
+  margin-top: 10px;
+}
+
+.footer__title {
+  color: #d85e38;
+  font-size: 30px;
+  font-weight: 600;
+  margin-top: 20px;
+}
+
+.footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  list-style: none;
+}
+
+.footer__item:first-child {
+  margin-top: 20px;
+}
+
+.footer__link {
+  text-decoration: none;
+  color: #2b726e;
+  font-size: 30px;
+  transition: color 0.3s;
+  white-space: nowrap;
+}
+
+.footer__link:hover {
+  color: #d85e38;
+}
+
+.footer__col--routes {
+  margin-right: 500px;
+}
+
+.footer__col {
+  margin-right: 250px;   /* ← добавить отступ между всеми колонками */
+}
+
+.footer__col:last-child {
+  margin-right: 70px;      /* ← у последней убрать */
+}
+
+.footer__bottom {
+  padding: 0px 0px 16px 45px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.footer__copyright {
+  font-size: 24px;
+  font-weight: 400;
+  color: #d85e38;
+}
+
+.footer__love {
+  margin-right: 108px;
+  font-size: 24px;
+  font-weight: 400;
+  color: #f06f48;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .header-inner { flex-direction: column; text-align: center; }
+  .route-meta { gap: 15px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 25px; text-align: center; }
+  .info-card, .gastro-card { padding: 25px 18px; }
+  .small-photo { width: 120px; }
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-box">
+    <a href="/" class="header__logo">
+      <div class="header__logo-icon">
+        <img src="images/logo/logotip.png" alt="Айда.Гулять">
+      </div>
+      <span class="header__logo-title">АЙДА.ГУЛЯТЬ</span>
+    </a>
+    <nav class="header__nav">
+      <ul class="nav__list">
+        <li class="nav__item"><a href="index.html#routes" class="nav__link">Маршруты</a></li>
+        <li class="nav__item"><a href="index.html#about" class="nav__link">О городе</a></li>
+        <li class="nav__item"><a href="zizin_dvora.html" class="nav__link">Жизнь дворов</a></li>
+      </ul>
+    </nav>
+    <div class="header__lang">
+      <div class="lang">
+        <span class="lang__option lang__option--active">RU</span>
+        <span class="lang__option">EN</span>
+        <span class="lang__option">TAT</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<section class="route-hero">
+  <h1 class="route-title">Жизнь<br>дворов</h1>
+  <div class="route-meta">
+    <span>3 Часа</span>
+    <span>3 КМ</span>
+    <span>9 Точек</span>
+  </div>
+</section>
+
+<!-- ЛЯДСКОЙ САД -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/лядской_сад.jpg" alt="Лядской сад" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/лядской сад_до.jpg" alt="Лядской сад 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label">Лядской сад</span>
+  </div>
+  <p class="photo-description">
+    Стартуем от памятника Державину. Найдите фонтан с бабушкой — это место пропитано уютом, идеальная точка, чтобы настроиться на ритм города.
+  </p>
+</article>
+
+<!-- Маленькие фото (полароид) — памятник Державину -->
+<div class="small-photos">
+  <div class="small-photo">
+    <img src="images/background/памятник_бабули.jpg" alt="Памятник Бабушке" onerror="this.style.background='#ddd'">
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- УСАДЬБА ИВАНОВА -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/усадьба_иванова.jpg" alt="Усадьба Иванова" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/усадьба_иванова_до.jpg" alt="Усадьба Иванова 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label">Усадьба Иванова</span>
+  </div>
+  <p class="photo-description">
+    Это один из самых красивых домов Казани в стиле модерн. Загляните в арку или просто рассмотрите детали фасада — дом недавно отреставрировали, и он выглядит магически.
+  </p>
+</article>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ЩАПОВА, 10А -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/щапова_10.jpg" alt="Щапова, 10А" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/щапова_до.jpg" alt="Щапова, 10А 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label">Щапова, 10А</span>
+  </div>
+  <p class="photo-description">
+    Ищите те самые бюсты Ленина и Кирова. Здесь странная, но притягательная энергетика — настоящий «советский» островок среди дворянских усадеб.
+  </p>
+</article>
+
+<!-- Маленькие фото (полароид) — бюсты Ленина и Кирова -->
+<div class="small-photos">
+  <div class="small-photo">
+    <img src="images/background/ленин-Photoroom 1.png" alt="Бюст Ленина" onerror="this.style.background='#ddd'">
+  </div>
+  <div class="small-photo">
+    <img src="images/background/киров.png" alt="Бюст Кирова" onerror="this.style.background='#ddd'">
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- САД ЭРМИТАЖ -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/сад_эрмитаж.jpg" alt="Сад Эрмитаж" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/сад_эрмитаж_до.jpg" alt="Сад Эрмитаж 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label">Сад Эрмитаж</span>
+  </div>
+  <p class="photo-description">
+    Место с легендой о жестоком помещике Ворожцове. Говорят, он замучил здесь столько людей, что в саду до сих пор не приживаются деревья. Атмосфера там специфическая, особенно в глубине оврагов.
+  </p>
+</article>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- СКРЫТЫЕ ПОРТАЛЫ -->
+<div class="info-card-wrapper">
+  <div class="info-card">
+    <h3 class="info-card-title">Скрытые порталы:</h3>
+    <p class="info-card-text">
+      <strong>Двор Союза Писателей:</strong> Тишина 19 века и замершее время у памятника Тукаю.<br><br>
+      <strong>Музей Борatyнского:</strong> Потрясающий белый деревянный флигель и сад.<br><br>
+      <strong>Вахитовский дворик:</strong> Крутые локальные граффити для ваших фото.
+    </p>
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ГДЕ ПЕРЕКУСИТЬ? -->
+<div class="gastro-wrapper">
+  <div class="gastro-card">
+    <h3 class="info-card-title">Где перекусить?</h3>
+    <p class="info-card-text">
+      «Сыроварня» (ул. Дзержинского, 14А): Находится прямо на краю Черного озера. Там отличная пицца из печи и деревенская атмосфера.<br><br>
+      Кофейня «Ботаника» или «Skuratov» на Щапова/Муштари. Можно взять кофе и круассан, чтобы дойти до финиша.
+    </p>
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ЧЕРНОЕ ОЗЕРО -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/черное_озеро.jpg" alt="Черное озеро" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/черное_озеро_до.jpg" alt="Черное озеро 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label">Черное озеро</span>
+  </div>
+  <p class="photo-description">
+    Заходите в парк через Арку Влюбленных (со стороны ул. Лобачевского). Проверьте её магию: шепните что-то в стену, и ваш спутник на другой стороне услышит каждое слово.
+  </p>
+</article>
+
+<!-- Маленькие фото (полароид) — Арка Влюбленных -->
+<div class="small-photos">
+  <div class="small-photo">
+    <img src="images/background/арка.jpg" alt="Арка Влюбленных" onerror="this.style.background='#ddd'">
+  </div>
+</div>
+
+<div class="cta-wrapper">
+<a href="https://yandex.ru/maps?rtext=55.792875,49.133722~55.792222,49.134266~55.792581,49.135085~55.791202,49.130462~55.790158,49.128890~55.790737,49.135711~55.793879,49.135779~55.792189,49.132735~55.794962,49.116299~55.794320,49.121330~55.795819,49.115331&rtt=pd" target="_blank" class="cta-button">Открыть карту маршрута</a>
+</div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__container">
+    <div class="footer__col">
+      <div class="footer__logo">
+        <img src="images/logo/logotip.png" alt="Айда.Гулять" width="71" height="68">
+        <span class="footer__logo-text">АЙДА.ГУЛЯТЬ</span>
+      </div>
+      <p class="footer__desc">Проект о Казани, созданный для тех, кто хочет чувствовать город, а не просто смотреть на него. Мы верим в тихую архитектуру и честные истории.</p>
+    </div>
+    <div class="footer__col">
+      <h4 class="footer__title">Навигация</h4>
+      <ul class="footer__list">
+        <li class="footer__item"><a href="index.html#routes" class="footer__link">Все маршруты</a></li>
+        <li class="footer__item"><a href="index.html#about" class="footer__link">О городе</a></li>
+        <li class="footer__item"><a href="index.html#feedback" class="footer__link">Связаться с нами</a></li>
+      </ul>
+    </div>
+    <div class="footer__col footer__col--routes">
+      <h4 class="footer__title">Маршруты</h4>
+      <ul class="footer__list">
+        <li class="footer__item"><a href="shurale.html" class="footer__link">Следы шурале</a></li>
+        <li class="footer__item"><a href="yards.html" class="footer__link">Жизнь дворов</a></li>
+        <li class="footer__item"><a href="teni-na-fasadax.html" class="footer__link">Тени на фасадах</a></li>
+        <li class="footer__item"><a href="bez-svideteley.html" class="footer__link">Без свидетелей</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <p class="footer__copyright">© 2026 АЙДА.ГУЛЯТЬ Все права защищены</p>
+    <p class="footer__love">С любовью из Татарстана</p>
+  </div>
+</footer>
+
+<script>
+class PhotoCarousel {
+  constructor(container, options = {}) {
+    this.container = container;
+    this.slides = container.querySelectorAll('.carousel-slide');
+    this.currentIndex = 0;
+    this.interval = options.interval || 5000;
+    this.timer = null;
+    if (this.slides.length > 1) this.init();
+  }
+  init() {
+    this.showSlide(0);
+    this.start();
+    this.container.addEventListener('mouseenter', () => this.stop());
+    this.container.addEventListener('mouseleave', () => this.start());
+  }
+  showSlide(index) {
+    this.slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+    this.currentIndex = index;
+  }
+  next() {
+    this.showSlide((this.currentIndex + 1) % this.slides.length);
+  }
+  start() {
+    if (this.timer) return;
+    this.timer = setInterval(() => this.next(), this.interval);
+  }
+  stop() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.photo-carousel').forEach(carousel => {
+    new PhotoCarousel(carousel, { interval: 5000 });
+  });
+});
+
+function openMap() {
+  window.open('https://maps.app.goo.gl/example', '_blank');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="./css/style.css" />
+
+<title>Тени на фасадах — Айда.Гулять</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+@font-face {
+  font-family: 'Montserrat';
+  src: url('fonts/Montserrat-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('fonts/Montserrat-Medium.ttf') format('truetype');
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('fonts/Montserrat-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('fonts/Montserrat-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+
+body {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
+  background-color: #F5E6C8;
+  color: #2B5F5F;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px;
+  padding-top: 50px;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  max-width: 1600px;
+  width: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background-color: #ffe5bd6c;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  border-bottom: 5px solid rgba(224, 52, 52, 0.4);
+}
+
+.header-box {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header__logo-icon img {
+  width: 71px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.header__logo-title {
+  color: #d85e38;
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.nav__list {
+  display: flex;
+  gap: 26px;
+  list-style: none;
+}
+
+.nav__link {
+  color: #d85e38;
+  font-size: 26px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: 0.2s ease-in-out;
+}
+
+.nav__link:hover {
+  color: rgb(185, 80, 48);
+}
+
+.header__lang {
+  display: flex;
+  align-items: center;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+}
+
+.lang__option {
+  font-size: 26px;
+  font-weight: 500;
+  color: rgba(30, 94, 91, 0.23);
+  cursor: pointer;
+  transition: color 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.lang__option:not(:last-child)::after {
+  content: "|";
+  margin: 0px 10px 0px;
+  color: rgba(30, 94, 91, 0.23);
+}
+
+.lang__option--active {
+  color: #1e5e5b;
+}
+
+.lang__option:hover {
+  color: rgba(30, 94, 91, 0.5);
+}
+
+.lang__option--active:hover {
+  color: #2d8f8a;
+}
+
+/* ===== HERO ===== */
+.route-hero {
+  text-align: center;
+  padding: 30px 0 15px;
+}
+.route-title {
+  font-size: clamp(2.8rem, 9vw, 5rem);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: #E07A5F;
+  margin-bottom: 10px;
+}
+.route-meta {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 15px;
+  font-size: 13px;
+  color: #2B5F5F;
+  font-weight: 600;
+}
+.route-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ===== PHOTO CARD ===== */
+.photo-card {
+  position: relative;
+  margin: 45px 0 25px;
+}
+.photo-frame {
+  position: relative;
+  border: 10px solid #E07A5F;
+  border-bottom: 50px solid #E07A5F;
+  background: #F5E6C8;
+}
+.photo-carousel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e0d0b0;
+}
+.carousel-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  object-fit: cover;
+}
+.carousel-slide.active { opacity: 1; }
+.photo-label {
+  position: absolute;
+  left: 50%;
+  bottom: -35px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: #F5E6C8;
+  color: #2B5F5F;
+  padding: 8px 22px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+.photo-description {
+  text-align: center;
+  padding: 50px 25px 5px;
+  font-size: 14px;
+  color: #2B5F5F;
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ===== WAVY DASHED CONNECTOR ===== */
+.wavy-connector {
+  position: relative;
+  height: 120px;
+  margin: -15px 0;
+  display: flex;
+  justify-content: center;
+}
+.wavy-connector svg {
+  height: 100%;
+  width: 60px;
+}
+.wavy-connector path {
+  fill: none;
+  stroke: rgba(43, 95, 95, 0.4);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+
+/* ===== INFO CARD с БЕЛЫМИ рваными краями ===== */
+.info-card-wrapper {
+  position: relative;
+  margin: 35px 0;
+  padding: 12px;
+  background: transparent;
+}
+.info-card-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  z-index: 0;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.info-card {
+  position: relative;
+  padding: 30px 25px;
+  background: #E07A5F;
+  color: #FFFFFF;
+  z-index: 1;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.info-card-title {
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 12px;
+  letter-spacing: 4px;
+}
+.info-card-text {
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ===== GASTRO CARD ===== */
+.gastro-wrapper {
+  position: relative;
+  margin: 35px 0;
+  padding: 12px;
+}
+.gastro-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  z-index: 0;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.gastro-card {
+  position: relative;
+  padding: 30px 25px;
+  background: #E07A5F;
+  color: #FFFFFF;
+  z-index: 1;
+  clip-path: polygon(
+    0% 8%, 2% 2%, 5% 6%, 8% 1%, 11% 7%, 14% 2%, 17% 6%, 20% 1%, 23% 7%, 26% 2%,
+    29% 6%, 32% 1%, 35% 7%, 38% 2%, 41% 6%, 44% 1%, 47% 7%, 50% 2%, 53% 6%, 56% 1%,
+    59% 7%, 62% 2%, 65% 6%, 68% 1%, 71% 7%, 74% 2%, 77% 6%, 80% 1%, 83% 7%, 86% 2%,
+    89% 6%, 92% 1%, 95% 7%, 98% 2%, 100% 8%,
+    98% 11%, 100% 14%, 98% 17%, 100% 20%, 98% 23%, 100% 26%, 98% 29%, 100% 32%,
+    98% 35%, 100% 38%, 98% 41%, 100% 44%, 98% 47%, 100% 50%, 98% 53%, 100% 56%,
+    98% 59%, 100% 62%, 98% 65%, 100% 68%, 98% 71%, 100% 74%, 98% 77%, 100% 80%,
+    98% 83%, 100% 86%, 98% 89%, 100% 92%, 98% 95%, 100% 98%, 98% 100%,
+    95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%,
+    71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%,
+    47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%,
+    23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%,
+    0% 98%, 2% 95%, 0% 92%, 2% 89%, 0% 86%, 2% 83%, 0% 80%, 2% 77%, 0% 74%,
+    2% 71%, 0% 68%, 2% 65%, 0% 62%, 2% 59%, 0% 56%, 2% 53%, 0% 50%, 2% 47%,
+    0% 44%, 2% 41%, 0% 38%, 2% 35%, 0% 32%, 2% 29%, 0% 26%, 2% 23%, 0% 20%,
+    2% 17%, 0% 14%, 2% 11%, 0% 8%
+  );
+}
+.gastro-card .info-card-title {
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+
+/* ===== CTA BUTTON ===== */
+.cta-wrapper {
+  text-align: center;
+  padding: 25px 0 40px;
+}
+.cta-button {
+  display: inline-block;
+  padding: 16px 40px;
+  background: #E07A5F;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(224, 122, 95, 0.4);
+}
+
+/* ===== FOOTER ===== */
+/* ===== FOOTER ===== */
+.footer {
+  position: relative;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.footer__container {
+  padding-left: 45px;
+  border-top: 5px solid #f06f48;
+  border-bottom: 1px solid #7cb19f;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 37px;
+  margin-bottom: 13px;
+}
+
+.footer__logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer__logo-text {
+  color: #d85e38;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.footer__desc {
+  color: #2b726e;
+  font-size: 32px;
+  font-weight: 400;
+  margin-top: 10px;
+}
+
+.footer__title {
+  color: #d85e38;
+  font-size: 30px;
+  font-weight: 600;
+  margin-top: 20px;
+}
+
+.footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  list-style: none;
+}
+
+.footer__item:first-child {
+  margin-top: 20px;
+}
+
+.footer__link {
+  text-decoration: none;
+  color: #2b726e;
+  font-size: 30px;
+  transition: color 0.3s;
+  white-space: nowrap;
+}
+
+.footer__link:hover {
+  color: #d85e38;
+}
+
+.footer__col--routes {
+  margin-right: 500px;
+}
+
+.footer__col {
+  margin-right: 250px;   /* ← добавить отступ между всеми колонками */
+}
+
+.footer__col:last-child {
+  margin-right: 70px;      /* ← у последней убрать */
+}
+
+.footer__bottom {
+  padding: 0px 0px 16px 45px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.footer__copyright {
+  font-size: 24px;
+  font-weight: 400;
+  color: #d85e38;
+}
+
+.footer__love {
+  margin-right: 108px;
+  font-size: 24px;
+  font-weight: 400;
+  color: #f06f48;
+}
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .header-inner { flex-direction: column; text-align: center; }
+  .route-meta { gap: 15px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 25px; text-align: center; }
+  .info-card, .gastro-card { padding: 25px 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-box">
+    <a href="/" class="header__logo">
+      <div class="header__logo-icon">
+        <img src="images/logo/logotip.png" alt="Айда.Гулять">
+      </div>
+      <span class="header__logo-title">АЙДА.ГУЛЯТЬ</span>
+    </a>
+    <nav class="header__nav">
+      <ul class="nav__list">
+        <li class="nav__item"><a href="index.html#routes" class="nav__link">Маршруты</a></li>
+        <li class="nav__item"><a href="index.html#about" class="nav__link">О городе</a></li>
+        <li class="nav__item"><a href="teni-na-fasadax.html" class="nav__link">Тени на фасадах</a></li>
+      </ul>
+    </nav>
+    <div class="header__lang">
+      <div class="lang">
+        <span class="lang__option lang__option--active">RU</span>
+        <span class="lang__option">EN</span>
+        <span class="lang__option">TAT</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<main class="container">
+
+<section class="route-hero">
+  <h1 class="route-title" data-i18n="title">Тени на<br>фасадах</h1>
+  <div class="route-meta">
+    <span data-i18n="duration">2 Часа</span>
+    <span data-i18n="distance">4 КМ</span>
+    <span data-i18n="points">4 Точек</span>
+  </div>
+</section>
+
+<!-- ДОМ КЕКИНА -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/1.png" alt="Дом Кекина" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/Дом_Кекина.jpg" alt="Дом Кекина 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label" data-i18n="label1">Дом Кекина</span>
+  </div>
+  <p class="photo-description" data-i18n="desc1">
+    Начнём с самого мистического здания Казани. Этот доходный дом в стиле эклектики с элементами готики кажется живым существом.
+  </p>
+</article>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ТЕНЬ НА ФАСАДЕ (Дом Кекина) -->
+<div class="info-card-wrapper">
+  <div class="info-card">
+    <h3 class="info-card-title" data-i18n="shadow1-title">Тень на фасаде</h3>
+    <p class="info-card-text" data-i18n="shadow1-text">
+      Присмотрись к шпилям и эркерам. Леонтий Кекин построил этот дом всего за один сезон, что породило слухи о сделке с тёмными силами. Ночью его тени ложатся на дорогу особенно причудливо.
+    </p>
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ДОМ УШКОВОЙ -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/2.png" alt="Дом Ушковой" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/дом_ушковой.jpg" alt="Дом Ушковой 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label" data-i18n="label2">Дом Ушковой</span>
+  </div>
+  <p class="photo-description" data-i18n="desc2">
+    Это подарок по любви, который стал «золотой клеткой». Алексей Ушков перестроил его для своей жены, превратив каждый зал в отдельный мир.
+  </p>
+</article>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ТЕНЬ НА ФАСАДЕ (Дом Ушковой) -->
+<div class="info-card-wrapper">
+  <div class="info-card">
+    <h3 class="info-card-title" data-i18n="shadow2-title">Тень на фасаде</h3>
+    <p class="info-card-text" data-i18n="shadow2-text">
+      Рассмотри эркеры и пышную лепнину. За этим великолепием скрывается грустная история — пара рассталась вскоре после завершения стройки. Дом остался как памятник несбывшемуся счастью.
+    </p>
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ПАССАЖ АЛЕКСАНДРОВА -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/3.png" alt="Пассаж Александрова" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/александровский пассаж.jpg" alt="Пассаж Александрова 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label" data-i18n="label3">Пассаж Александрова</span>
+  </div>
+  <p class="photo-description" data-i18n="desc3">
+    Огромный доходный дом, который должен был стать символом успеха, но принёс владельцу лишь убытки из-за пожаров и просадки грунта.
+  </p>
+</article>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ТЕНЬ НА ФАСАДЕ (Пассаж Александрова) -->
+<div class="info-card-wrapper">
+  <div class="info-card">
+    <h3 class="info-card-title" data-i18n="shadow3-title">Тень на фасаде</h3>
+    <p class="info-card-text" data-i18n="shadow3-text">
+      Фасад украшен масками и аллегорическими фигурами. Говорят, в пустых залах Пассажа до сих пор видят «даму в белом». Архитектура здесь буквально дышит прошлым, а огромные стеклянные пространства ночью кажутся глазами гиганта.
+    </p>
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ГДЕ ПЕРЕКУСИТЬ? -->
+<div class="gastro-wrapper">
+  <div class="gastro-card">
+    <h3 class="info-card-title" data-i18n="gastro-title">Где перекусить?</h3>
+    <p class="info-card-text" data-i18n="gastro-text">
+      Если хочется чего-то более камерного и скрытого, загляни в кофейню «Ранняя пташка» — там отличный вид на старые улочки, а атмосфера располагает к обсуждению увиденного.
+    </p>
+  </div>
+</div>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q10,30 30,60 Q50,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ДОМ ШАМИЛЯ -->
+<article class="photo-card">
+  <div class="photo-frame">
+    <div class="photo-carousel">
+      <img src="images/background/4.png" alt="Дом Шамиля" class="carousel-slide active" onerror="this.style.display='none'">
+      <img src="images/background/дом шамиля.jpg" alt="Дом Шамиля 2" class="carousel-slide" onerror="this.style.display='none'">
+    </div>
+    <span class="photo-label" data-i18n="label4">Дом Шамиля</span>
+  </div>
+  <p class="photo-description" data-i18n="desc4">
+    Этот особняк в стиле «романтического замка» — один из самых красивых в Старо-Татарской слободе.
+  </p>
+</article>
+
+<!-- Волнистый пунктир -->
+<div class="wavy-connector">
+  <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+    <path d="M30,0 Q50,30 30,60 Q10,90 30,120"/>
+  </svg>
+</div>
+
+<!-- ТЕНЬ НА ФАСАДЕ (Дом Шамиля) -->
+<div class="info-card-wrapper">
+  <div class="info-card">
+    <h3 class="info-card-title" data-i18n="shadow4-title">Тень на фасаде</h3>
+    <p class="info-card-text" data-i18n="shadow4-text">
+      Зубчатые башни и кованые решётки создают образ средневековой крепости в центре Казани. Дом был свадебным подарком для сына имама Шамиля. Его судьба — это история смены эпох: от дворянского гнезда до коммуналок и музея.
+    </p>
+  </div>
+</div>
+
+<div class="cta-wrapper">
+<a href="https://yandex.ru/maps?rtext=55.793956,49.128351~55.791819,49.120883~55.794060,49.115416~55.791244,49.118365~55.777489,49.115460&rtt=pdhttps://yandex.ru/maps?rtext=55.793956,49.128351~55.791819,49.120883~55.794060,49.115416~55.791244,49.118365~55.777489,49.115460&rtt=pd" target="_blank" class="cta-button">Открыть карту маршрута</a>
+</div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__container">
+    <div class="footer__col">
+      <div class="footer__logo">
+        <img src="images/logo/logotip.png" alt="Айда.Гулять" width="71" height="68">
+        <span class="footer__logo-text">АЙДА.ГУЛЯТЬ</span>
+      </div>
+      <p class="footer__desc">Проект о Казани, созданный для тех, кто хочет чувствовать город, а не просто смотреть на него. Мы верим в тихую архитектуру и честные истории.</p>
+    </div>
+    <div class="footer__col">
+      <h4 class="footer__title">Навигация</h4>
+      <ul class="footer__list">
+        <li class="footer__item"><a href="index.html#routes" class="footer__link">Все маршруты</a></li>
+        <li class="footer__item"><a href="index.html#about" class="footer__link">О городе</a></li>
+        <li class="footer__item"><a href="index.html#feedback" class="footer__link">Связаться с нами</a></li>
+      </ul>
+    </div>
+    <div class="footer__col footer__col--routes">
+      <h4 class="footer__title">Маршруты</h4>
+      <ul class="footer__list">
+        <li class="footer__item"><a href="shurale.html" class="footer__link">Следы шурале</a></li>
+        <li class="footer__item"><a href="yards.html" class="footer__link">Жизнь дворов</a></li>
+        <li class="footer__item"><a href="teni-na-fasadax.html" class="footer__link">Тени на фасадах</a></li>
+        <li class="footer__item"><a href="bez-svideteley.html" class="footer__link">Без свидетелей</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <p class="footer__copyright">© 2026 АЙДА.ГУЛЯТЬ Все права защищены</p>
+    <p class="footer__love">С любовью из Татарстана</p>
+  </div>
+</footer>
+
+<script>
+class PhotoCarousel {
+  constructor(container, options = {}) {
+    this.container = container;
+    this.slides = container.querySelectorAll('.carousel-slide');
+    this.currentIndex = 0;
+    this.interval = options.interval || 5000;
+    this.timer = null;
+    if (this.slides.length > 1) this.init();
+  }
+  init() {
+    this.showSlide(0);
+    this.start();
+    this.container.addEventListener('mouseenter', () => this.stop());
+    this.container.addEventListener('mouseleave', () => this.start());
+  }
+  showSlide(index) {
+    this.slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+    this.currentIndex = index;
+  }
+  next() {
+    this.showSlide((this.currentIndex + 1) % this.slides.length);
+  }
+  start() {
+    if (this.timer) return;
+    this.timer = setInterval(() => this.next(), this.interval);
+  }
+  stop() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.photo-carousel').forEach(carousel => {
+    new PhotoCarousel(carousel, { interval: 5000 });
+  });
+});
+
+function openMap() {
+  window.open('https://maps.app.goo.gl/example', '_blank');
+}
+
+const translations = {
+  ru: {
+    'route-name': 'Тени на фасадах',
+    'title': 'Тени на<br>фасадах',
+    'duration': '⏱ 2 Часа',
+    'distance': '4 КМ',
+    'points': '4 Точек',
+    'label1': 'Дом Кекина',
+    'desc1': 'Начнём с самого мистического здания Казани. Этот доходный дом в стиле эклектики с элементами готики кажется живым существом.',
+    'shadow1-title': 'Тень на фасаде',
+    'shadow1-text': 'Присмотрись к шпилям и эркерам. Леонтий Кекин построил этот дом всего за один сезон, что породило слухи о сделке с тёмными силами. Ночью его тени ложатся на дорогу особенно причудливо.',
+    'label2': 'Дом Ушковой',
+    'desc2': 'Это подарок по любви, который стал «золотой клеткой». Алексей Ушков перестроил его для своей жены, превратив каждый зал в отдельный мир.',
+    'shadow2-title': 'Тень на фасаде',
+    'shadow2-text': 'Рассмотри эркеры и пышную лепнину. За этим великолепием скрывается грустная история — пара рассталась вскоре после завершения стройки. Дом остался как памятник несбывшемуся счастью.',
+    'label3': 'Пассаж Александрова',
+    'desc3': 'Огромный доходный дом, который должен был стать символом успеха, но принёс владельцу лишь убытки из-за пожаров и просадки грунта.',
+    'shadow3-title': 'Тень на фасаде',
+    'shadow3-text': 'Фасад украшен масками и аллегорическими фигурами. Говорят, в пустых залах Пассажа до сих пор видят «даму в белом». Архитектура здесь буквально дышит прошлым, а огромные стеклянные пространства ночью кажутся глазами гиганта.',
+    'gastro-title': 'Где перекусить?',
+    'gastro-text': 'Если хочется чего-то более камерного и скрытого, загляни в кофейню «Ранняя пташка» — там отличный вид на старые улочки, а атмосфера располагает к обсуждению увиденного.',
+    'label4': 'Дом Шамиля',
+    'desc4': 'Этот особняк в стиле «романтического замка» — один из самых красивых в Старо-Татарской слободе.',
+    'shadow4-title': 'Тень на фасаде',
+    'shadow4-text': 'Зубчатые башни и кованые решётки создают образ средневековой крепости в центре Казани. Дом был свадебным подарком для сына имама Шамиля. Его судьба — это история смены эпох: от дворянского гнезда до коммуналок и музея.',
+    'cta': 'Открыть карту маршрута',
+    'footer-text': 'Проект о Казани, созданный для тех, кто хочет чувствовать город, а не просто смотреть на него. Мы верим в тихую архитектуру и честные истории.',
+    'nav-title': 'Навигация',
+    'nav-all': 'Все маршруты',
+    'nav-about': 'О городе',
+    'nav-contact': 'Связаться с нами',
+    'routes-title': 'Маршруты',
+    'rights': 'Все права защищены',
+    'love': 'С любовью из Татарстана'
+  },
+  en: {
+    'route-name': 'Shadows on Facades',
+    'title': 'Shadows on<br>Facades',
+    'duration': '2 Hours',
+    'distance': '4 KM',
+    'points': '4 Points',
+    'label1': 'Kekin House',
+    'desc1': 'Let\'s start with the most mystical building in Kazan. This apartment house in eclectic style with Gothic elements seems like a living creature.',
+    'shadow1-title': 'Shadow on the Facade',
+    'shadow1-text': 'Look closely at the spires and bay windows. Leonty Kekin built this house in just one season, which gave rise to rumors of a deal with dark forces. At night, its shadows fall on the road in a particularly whimsical way.',
+    'label2': 'Ushkova House',
+    'desc2': 'This is a love gift that became a "golden cage". Alexey Ushkov rebuilt it for his wife, turning each hall into a separate world.',
+    'shadow2-title': 'Shadow on the Facade',
+    'shadow2-text': 'Examine the bay windows and lush stucco. Behind this splendor lies a sad story — the couple separated shortly after the construction was completed. The house remained as a monument to unfulfilled happiness.',
+    'label3': 'Alexandrov Passage',
+    'desc3': 'A huge apartment house that was supposed to become a symbol of success, but brought its owner only losses due to fires and ground subsidence.',
+    'shadow3-title': 'Shadow on the Facade',
+    'shadow3-text': 'The facade is decorated with masks and allegorical figures. They say that in the empty halls of the Passage, a "lady in white" can still be seen. The architecture here literally breathes the past, and the huge glass spaces at night seem like the eyes of a giant.',
+    'gastro-title': 'Where to Eat?',
+    'gastro-text': 'If you want something more intimate and hidden, check out the coffee shop "Early Bird" — it has a great view of the old streets, and the atmosphere encourages discussion of what you\'ve seen.',
+    'label4': 'Shamil House',
+    'desc4': 'This mansion in the style of a "romantic castle" is one of the most beautiful in the Old Tatar Settlement.',
+    'shadow4-title': 'Shadow on the Facade',
+    'shadow4-text': 'Crenellated towers and wrought iron grilles create the image of a medieval fortress in the center of Kazan. The house was a wedding gift for the son of Imam Shamil. Its fate is a story of changing eras: from a noble nest to communal apartments and a museum.',
+    'cta': 'Open Route Map',
+    'footer-text': 'A project about Kazan, created for those who want to feel the city, not just look at it. We believe in quiet architecture and honest stories.',
+    'nav-title': 'Navigation',
+    'nav-all': 'All Routes',
+    'nav-about': 'About the City',
+    'nav-contact': 'Contact Us',
+    'routes-title': 'Routes',
+    'rights': 'All rights reserved',
+    'love': 'With love from Tatarstan'
+  },
+  tt: {
+    'route-name': 'Фасадлардагы күләгәләр',
+    'title': 'Фасадлардагы<br>күләгәләр',
+    'duration': '2 Сәгать',
+    'distance': '4 КМ',
+    'points': '4 Нокта',
+    'label1': 'Кекин йорты',
+    'desc1': 'Казанның иң мистик бинасыннан башлыйк. Эклектика стилендәге, готик элементлары белән бу табышлы йорт тере җан иясе кебек тоела.',
+    'shadow1-title': 'Фасадтагы күләгә',
+    'shadow1-text': 'Шпильләр һәм эркерларга игътибар ит. Леонтий Кекин бу йортны бер сезонда төзегән, бу кара көчләр белән килешү турында сүзләр тудырган. Төнлә аның күләгәләре юлга аеруча гаҗәеп итеп ята.',
+    'label2': 'Ушкова йорты',
+    'desc2': 'Бу мәхәббәт бүләге, «алтын клетка»га әйләнгән. Алексей Ушков аны хатыны өчен яңадан төзеткән, һәр залны аерым дөньяга әйләндергән.',
+    'shadow2-title': 'Фасадтагы күләгә',
+    'shadow2-text': 'Эркерлар һәм тупланган лепнинаны кара. Бу зиннәт артында кайгылы тарих ята — пар төзелеш тәмамланганнан соң тиздән аерылышкан. Йорт үтәлмәгән бәхеткә һәйкәл булып калган.',
+    'label3': 'Александров пассажы',
+    'desc3': 'Зур табышлы йорт, уңыш символы булырга тиеш иде, ләкин утлар һәм җир сеңү сәбәпле хуҗасына зыян гына китергән.',
+    'shadow3-title': 'Фасадтагы күләгә',
+    'shadow3-text': 'Фасад маскалар һәм аллегорик фигуралар белән бизәлгән. Пассажның буш залларында хәзер дә «ак кыз» күренә диләр. Монда архитектура букваль рәвештә үткәннән сула, ә зур пыяла мәйданнар төнлә гигантның күзләре кебек тоела.',
+    'gastro-title': 'Кайда ашарга?',
+    'gastro-text': 'Әгәр дә күбрәк камералы һәм яшерен урын теләсәң, «Иртә кош» кофейнясына кер — анда иске урамнарга гүзәл күренеш, ә атмосфера күргәннәрегезне талку итәргә этәрә.',
+    'label4': 'Шамил йорты',
+    'desc4': '«Романтик замок» стилендәге бу особняк Иске Татар бистәсендәге иң матур йортларның берсе.',
+    'shadow4-title': 'Фасадтагы күләгә',
+    'shadow4-text': 'Тешле манаралар һәм кою тимер решеткалар Казан үзәгендә урта гасыр крепосте образын тудыра. Йорт имам Шамил улына туй бүләге булган. Аның язмышы — бу эпохалар алмашыну тарихы: дворян гнездынан коммуналкаларга һәм музейга кадәр.',
+    'cta': 'Маршрут картасын ач',
+    'footer-text': 'Казан турында проект, шәһәрне бары тик карап кына түгел, ә сизеп яшәргә теләүчеләр өчен. Без тын архитектурага һәм чын тарихларга ышанабыз.',
+    'nav-title': 'Навигация',
+    'nav-all': 'Барлык маршрутлар',
+    'nav-about': 'Шәһәр турында',
+    'nav-contact': 'Безнең белән бәйләнеш',
+    'routes-title': 'Маршрутлар',
+    'rights': 'Барлык хокуклар якланган',
+    'love': 'Татарстаннан мәхәббәт белән'
+  }
+};
+
+
+
+function setLang(lang) {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang] && translations[lang][key]) {
+      el.innerHTML = translations[lang][key];
+    }
+  });
+  document.querySelectorAll('.lang-switch a').forEach(a => a.classList.remove('active'));
+  document.getElementById('lang-' + lang).classList.add('active');
+}
+</script>
+</body>
+</html>
